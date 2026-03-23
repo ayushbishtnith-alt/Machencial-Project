@@ -1,0 +1,690 @@
+/* =============================================================================
+   style.css
+   -----------------------------------------------------------------------------
+   Stylesheet for the Torsional Shear Stress Analyser reference card.
+   Organised into sections:
+     1.  CSS Custom Properties (design tokens)
+     2.  Reset & Base
+     3.  Layout
+     4.  Header & Footer
+     5.  Cards
+     6.  Slider Controls
+     7.  Material Selector
+     8.  Canvas & Heatmap
+     9.  Metric Cards
+     10. Formula Reference
+     11. Material Table
+     12. Viva Notes
+     13. Utility Classes
+     14. Responsive Breakpoints
+   ============================================================================= */
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 1.  CSS CUSTOM PROPERTIES                                                   */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Backgrounds */
+  --bg-page   : #0b0f1a;
+  --bg-card   : #101624;
+  --bg-inset  : #151d2e;
+  --bg-hover  : #1a2235;
+
+  /* Borders */
+  --border-faint  : rgba(120, 150, 220, 0.10);
+  --border-light  : rgba(120, 150, 220, 0.18);
+  --border-medium : rgba(120, 150, 220, 0.28);
+
+  /* Text */
+  --text-primary   : #cdd5f0;
+  --text-secondary : #6b7fa8;
+  --text-tertiary  : #404b67;
+  --text-heading   : #eef2ff;
+
+  /* Accent colours */
+  --accent-blue   : #4f8ef7;
+  --accent-teal   : #00d4aa;
+  --accent-orange : #ff8a45;
+  --accent-green  : #a8ff78;
+  --accent-red    : #ff4d6d;
+  --accent-purple : #c084fc;
+
+  /* Semantic */
+  --color-warn    : #ff8a45;
+  --color-danger  : #ff4d6d;
+  --color-safe    : #a8ff78;
+
+  /* Typography */
+  --font-sans : 'DM Sans',   system-ui, sans-serif;
+  --font-mono : 'DM Mono',   'Fira Code', monospace;
+
+  /* Spacing scale */
+  --space-xs : 0.25rem;
+  --space-sm : 0.5rem;
+  --space-md : 1rem;
+  --space-lg : 1.5rem;
+  --space-xl : 2rem;
+
+  /* Radius */
+  --radius-sm : 6px;
+  --radius-md : 10px;
+  --radius-lg : 14px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 2.  RESET & BASE                                                            */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing : border-box;
+  margin     : 0;
+  padding    : 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family : var(--font-sans);
+  background  : var(--bg-page);
+  color       : var(--text-primary);
+  font-size   : 15px;
+  line-height : 1.65;
+  min-height  : 100vh;
+}
+
+a {
+  color           : var(--accent-blue);
+  text-decoration : none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+ul {
+  list-style: none;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 3.  LAYOUT                                                                  */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.container {
+  max-width : 980px;
+  margin    : 0 auto;
+  padding   : 0 var(--space-lg);
+}
+
+.page-grid {
+  display               : grid;
+  grid-template-columns : 1fr 1fr;
+  gap                   : var(--space-lg);
+  padding-top           : var(--space-xl);
+  padding-bottom        : 4rem;
+}
+
+/* Two-column sections span both columns */
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.col-left,
+.col-right {
+  display        : flex;
+  flex-direction : column;
+  gap            : var(--space-lg);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 4.  HEADER & FOOTER                                                         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.site-header {
+  padding          : var(--space-xl) 0 var(--space-lg);
+  border-bottom    : 1px solid var(--border-light);
+  margin-bottom    : 0;
+}
+
+.header-tag {
+  display        : block;
+  font-size      : 11px;
+  font-weight    : 500;
+  letter-spacing : 0.12em;
+  text-transform : uppercase;
+  color          : var(--accent-teal);
+  font-family    : var(--font-mono);
+  margin-bottom  : var(--space-xs);
+}
+
+.header-title {
+  font-size     : 2rem;
+  font-weight   : 700;
+  color         : var(--text-heading);
+  line-height   : 1.2;
+  margin-bottom : var(--space-xs);
+}
+
+.header-title .accent {
+  color: var(--accent-blue);
+}
+
+.header-sub {
+  font-size  : 14px;
+  color      : var(--text-secondary);
+  max-width  : 620px;
+}
+
+.site-footer {
+  border-top : 1px solid var(--border-faint);
+  padding    : var(--space-lg) 0;
+  text-align : center;
+}
+
+.site-footer p {
+  font-size   : 12px;
+  color       : var(--text-tertiary);
+  font-family : var(--font-mono);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 5.  CARDS                                                                   */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.card {
+  background    : var(--bg-card);
+  border        : 1px solid var(--border-faint);
+  border-radius : var(--radius-lg);
+  padding       : var(--space-lg);
+  position      : relative;
+  overflow      : hidden;
+}
+
+/* Subtle top-edge highlight on every card */
+.card::before {
+  content    : '';
+  position   : absolute;
+  top        : 0;
+  left       : 0;
+  right      : 0;
+  height     : 1px;
+  background : linear-gradient(90deg, transparent, var(--accent-teal), transparent);
+  opacity    : 0.25;
+}
+
+.section-label {
+  font-size      : 10px;
+  font-weight    : 500;
+  letter-spacing : 0.1em;
+  text-transform : uppercase;
+  color          : var(--text-secondary);
+  font-family    : var(--font-mono);
+  margin-bottom  : var(--space-md);
+  padding-bottom : var(--space-sm);
+  border-bottom  : 0.5px solid var(--border-faint);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 6.  SLIDER CONTROLS                                                         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.slider-row {
+  display         : flex;
+  align-items     : center;
+  gap             : 10px;
+  margin-bottom   : var(--space-md);
+}
+
+.slider-name {
+  font-size  : 12px;
+  color      : var(--text-secondary);
+  min-width  : 68px;
+  font-family: var(--font-mono);
+}
+
+input[type="range"] {
+  flex               : 1;
+  height             : 4px;
+  -webkit-appearance : none;
+  appearance         : none;
+  background         : var(--border-light);
+  border-radius      : 2px;
+  outline            : none;
+  cursor             : pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance : none;
+  appearance         : none;
+  width              : 16px;
+  height             : 16px;
+  border-radius      : 50%;
+  background         : var(--accent-blue);
+  cursor             : pointer;
+  box-shadow         : 0 0 0 3px rgba(79, 142, 247, 0.20);
+  transition         : box-shadow 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(79, 142, 247, 0.30);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width         : 16px;
+  height        : 16px;
+  border-radius : 50%;
+  background    : var(--accent-blue);
+  cursor        : pointer;
+  border        : none;
+}
+
+.slider-val {
+  font-size   : 12px;
+  font-weight : 500;
+  color       : var(--text-heading);
+  min-width   : 60px;
+  text-align  : right;
+  font-family : var(--font-mono);
+}
+
+/* Warning banner inside geometry card */
+.warn-banner {
+  font-size         : 12px;
+  color             : var(--color-warn);
+  background        : rgba(255, 138, 69, 0.08);
+  border            : 1px solid rgba(255, 138, 69, 0.25);
+  border-radius     : var(--radius-sm);
+  padding           : var(--space-sm) var(--space-md);
+  margin-top        : var(--space-sm);
+  display           : none;  /* shown via JS when d >= D */
+}
+
+.warn-banner.visible {
+  display: block;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 7.  MATERIAL SELECTOR                                                       */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.mat-row {
+  display       : flex;
+  align-items   : center;
+  gap           : var(--space-sm);
+  padding       : 0.45rem 0.75rem;
+  border-radius : var(--radius-sm);
+  cursor        : pointer;
+  transition    : background 0.15s ease, border-color 0.15s ease;
+  border        : 1px solid transparent;
+}
+
+.mat-row:hover {
+  background: var(--bg-hover);
+}
+
+.mat-row.active {
+  background   : var(--bg-inset);
+  border-color : var(--border-medium);
+}
+
+.mat-sym {
+  font-family   : var(--font-mono);
+  font-size     : 11px;
+  background    : rgba(79, 142, 247, 0.12);
+  color         : var(--accent-blue);
+  border-radius : 4px;
+  padding       : 2px 6px;
+  min-width     : 30px;
+  text-align    : center;
+  font-weight   : 500;
+}
+
+.mat-name {
+  font-size : 13px;
+  color     : var(--text-primary);
+  flex      : 1;
+}
+
+.mat-g {
+  font-family : var(--font-mono);
+  font-size   : 11px;
+  color       : var(--text-secondary);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 8.  CANVAS & HEATMAP CARD                                                   */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.heatmap-card {
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  gap            : var(--space-md);
+}
+
+.heatmap-card .section-label {
+  width: 100%;
+}
+
+#xsec {
+  display   : block;
+  max-width : 100%;
+  border-radius: var(--radius-md);
+}
+
+.canvas-caption {
+  font-size  : 11px;
+  color      : var(--text-tertiary);
+  text-align : center;
+  font-family: var(--font-mono);
+}
+
+/* Stress utilisation bar */
+.util-wrap {
+  width: 100%;
+}
+
+.util-header {
+  display         : flex;
+  justify-content : space-between;
+  font-size       : 11px;
+  color           : var(--text-secondary);
+  font-family     : var(--font-mono);
+  margin-bottom   : 0.35rem;
+}
+
+.bar-track {
+  background    : var(--bg-inset);
+  border-radius : 4px;
+  height        : 7px;
+  overflow      : hidden;
+  border        : 1px solid var(--border-faint);
+}
+
+.bar-fill {
+  height        : 100%;
+  border-radius : 4px;
+  transition    : width 0.28s ease, background 0.28s ease;
+  width         : 0%;
+}
+
+/* Colour states set via JS */
+.bar-fill.safe   { background: var(--accent-green); }
+.bar-fill.warn   { background: var(--accent-orange); }
+.bar-fill.danger { background: var(--accent-red); }
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 9.  METRIC RESULT CARDS                                                     */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.metrics-grid {
+  display               : grid;
+  grid-template-columns : 1fr 1fr;
+  gap                   : var(--space-sm);
+}
+
+.metric {
+  background    : var(--bg-inset);
+  border-radius : var(--radius-md);
+  padding       : var(--space-md);
+  display       : flex;
+  flex-direction: column;
+  gap           : 0.2rem;
+  border        : 1px solid var(--border-faint);
+}
+
+.metric-label {
+  font-size   : 11px;
+  color       : var(--text-secondary);
+  font-family : var(--font-mono);
+  line-height : 1.3;
+}
+
+.metric-value {
+  font-size   : 1.35rem;
+  font-weight : 500;
+  color       : var(--text-heading);
+  line-height : 1.2;
+}
+
+.metric-value small {
+  font-size   : 11px;
+  color       : var(--text-tertiary);
+  font-weight : 400;
+  margin-left : 3px;
+}
+
+/* Accent colour variants */
+.accent-blue   { color: var(--accent-blue)   !important; }
+.accent-teal   { color: var(--accent-teal)   !important; }
+.accent-orange { color: var(--accent-orange) !important; }
+.accent-green  { color: var(--accent-green)  !important; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 10. FORMULA REFERENCE                                                       */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.formula-grid {
+  display               : grid;
+  grid-template-columns : repeat(4, 1fr);
+  gap                   : var(--space-md);
+}
+
+.formula-box {
+  background    : var(--bg-inset);
+  border-radius : var(--radius-md);
+  padding       : var(--space-md) var(--space-lg);
+  border        : 1px solid var(--border-faint);
+}
+
+.formula-tag {
+  font-size      : 10px;
+  color          : var(--text-secondary);
+  font-family    : var(--font-mono);
+  letter-spacing : 0.06em;
+  margin-bottom  : var(--space-sm);
+  text-transform : uppercase;
+}
+
+.formula-eq {
+  font-family  : var(--font-mono);
+  font-size    : 1.1rem;
+  font-weight  : 500;
+  color        : var(--text-heading);
+  margin-bottom: var(--space-xs);
+  letter-spacing: 0.02em;
+}
+
+.formula-desc {
+  font-size   : 12px;
+  color       : var(--text-secondary);
+  line-height : 1.55;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 11. MATERIAL TABLE                                                          */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.mat-table {
+  width           : 100%;
+  border-collapse : collapse;
+  font-size       : 13px;
+}
+
+.mat-table th {
+  text-align     : left;
+  padding        : 0.5rem 0.9rem;
+  font-size      : 10px;
+  letter-spacing : 0.08em;
+  text-transform : uppercase;
+  font-family    : var(--font-mono);
+  color          : var(--text-secondary);
+  border-bottom  : 1px solid var(--border-light);
+  white-space    : nowrap;
+}
+
+.mat-table td {
+  padding       : 0.6rem 0.9rem;
+  border-bottom : 1px solid var(--border-faint);
+  color         : var(--text-primary);
+}
+
+.mat-table tr:last-child td {
+  border-bottom: none;
+}
+
+.mat-table tr:hover td {
+  background: var(--bg-inset);
+}
+
+.mat-table .g-value {
+  font-family : var(--font-mono);
+  color       : var(--accent-teal);
+}
+
+.mat-table .sym-badge {
+  display       : inline-block;
+  font-family   : var(--font-mono);
+  font-size     : 11px;
+  background    : rgba(79, 142, 247, 0.12);
+  color         : var(--accent-blue);
+  border-radius : 4px;
+  padding       : 2px 7px;
+}
+
+.mat-table .app-note {
+  font-size : 12px;
+  color     : var(--text-secondary);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 12. VIVA NOTES                                                              */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.viva-grid {
+  display               : grid;
+  grid-template-columns : 1fr 1fr;
+  gap                   : var(--space-xl);
+  margin-bottom         : var(--space-lg);
+}
+
+.viva-heading {
+  font-size     : 13px;
+  font-weight   : 500;
+  color         : var(--text-heading);
+  margin-bottom : var(--space-sm);
+}
+
+.viva-list {
+  display        : flex;
+  flex-direction : column;
+  gap            : 0.45rem;
+}
+
+.viva-list li {
+  font-size     : 13px;
+  color         : var(--text-secondary);
+  padding-left  : 1.1rem;
+  position      : relative;
+  line-height   : 1.55;
+}
+
+/* Coloured bullet dots */
+.viva-list li::before {
+  content  : '▸';
+  position : absolute;
+  left     : 0;
+}
+
+.accent-bullet-blue li::before  { color: var(--accent-blue); }
+.accent-bullet-orange li::before { color: var(--accent-orange); }
+
+/* Improvement suggestion box */
+.improvement-box {
+  background    : rgba(168, 255, 120, 0.05);
+  border        : 1px solid rgba(168, 255, 120, 0.18);
+  border-radius : var(--radius-md);
+  padding       : var(--space-md) var(--space-lg);
+}
+
+.improvement-text {
+  font-size   : 13px;
+  color       : var(--text-secondary);
+  line-height : 1.65;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 13. UTILITY CLASSES                                                         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+.text-mono  { font-family: var(--font-mono); }
+.text-muted { color: var(--text-secondary); }
+.text-sm    { font-size: 12px; }
+
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* 14. RESPONSIVE BREAKPOINTS                                                  */
+/* ─────────────────────────────────────────────────────────────────────────── */
+
+/* Tablet: collapse to single column */
+@media (max-width: 768px) {
+  .page-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .viva-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .header-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* Mobile: single column everywhere */
+@media (max-width: 480px) {
+  .container {
+    padding: 0 var(--space-md);
+  }
+
+  .formula-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .header-title {
+    font-size: 1.25rem;
+  }
+
+  .card {
+    padding: var(--space-md);
+  }
+}

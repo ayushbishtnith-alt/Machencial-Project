@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torsional Shear Stress Analyser</title>
+
+  <!-- External stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!--  HEADER                                                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="container">
+      <span class="header-tag">undergraduate engineering project</span>
+      <h1 class="header-title">Torsional Shear Stress <span class="accent">Analyser</span></h1>
+      <p class="header-sub">
+        Hollow circular shaft — live calculator, formula reference &amp; viva notes.
+        Adjust sliders and select a material to see results update instantly.
+      </p>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!--  MAIN CONTENT                                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <main class="container page-grid">
+
+    <!-- ── LEFT COLUMN ─────────────────────────────────────────────── -->
+    <div class="col-left">
+
+      <!-- SHAFT GEOMETRY CONTROLS -->
+      <section class="card" id="geometry-card">
+        <h2 class="section-label">Shaft geometry</h2>
+
+        <div class="slider-row">
+          <span class="slider-name">Outer D</span>
+          <input type="range" id="sD" min="20" max="200" value="80" step="2">
+          <span class="slider-val" id="vD">80 mm</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="slider-name">Inner d</span>
+          <input type="range" id="sd" min="4" max="190" value="50" step="2">
+          <span class="slider-val" id="vd">50 mm</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="slider-name">Length L</span>
+          <input type="range" id="sL" min="100" max="3000" value="1000" step="50">
+          <span class="slider-val" id="vL">1000 mm</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="slider-name">Torque T</span>
+          <input type="range" id="sT" min="10" max="5000" value="500" step="10">
+          <span class="slider-val" id="vT">500 N·m</span>
+        </div>
+
+        <!-- Warning shown when d >= D -->
+        <p class="warn-banner" id="geom-warn">
+          Inner diameter must be less than outer diameter
+        </p>
+      </section>
+
+      <!-- MATERIAL SELECTION -->
+      <section class="card" id="material-card">
+        <h2 class="section-label">Material — shear modulus G</h2>
+        <div id="mat-list">
+          <!-- Populated dynamically by script.js -->
+        </div>
+      </section>
+
+    </div><!-- /col-left -->
+
+    <!-- ── RIGHT COLUMN ────────────────────────────────────────────── -->
+    <div class="col-right">
+
+      <!-- CROSS-SECTION HEATMAP -->
+      <section class="card heatmap-card">
+        <h2 class="section-label">Cross-section stress map</h2>
+
+        <canvas id="xsec" width="240" height="240"></canvas>
+
+        <p class="canvas-caption">
+          Inferno colourmap · cool = inner wall · hot = outer fibre · black = hollow core
+        </p>
+
+        <!-- Stress utilisation bar -->
+        <div class="util-wrap">
+          <div class="util-header">
+            <span>Stress utilisation vs steel shear yield (~290 MPa)</span>
+            <span id="util-pct">—</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="util-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- METRIC RESULT CARDS -->
+      <div class="metrics-grid">
+        <div class="metric">
+          <span class="metric-label">J — polar moment</span>
+          <span class="metric-value accent-blue" id="mJ">—<small>mm⁴</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">τ_max — outer fibre</span>
+          <span class="metric-value accent-orange" id="mTau">—<small>MPa</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">τ_inner — inner wall</span>
+          <span class="metric-value accent-teal" id="mTauI">—<small>MPa</small></span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">φ — angle of twist</span>
+          <span class="metric-value accent-green" id="mPhi">—<small>°</small></span>
+        </div>
+      </div>
+
+    </div><!-- /col-right -->
+
+    <!-- ── FORMULA REFERENCE (full width) ──────────────────────────── -->
+    <section class="card full-width" id="formula-card">
+      <h2 class="section-label">Formula reference</h2>
+      <div class="formula-grid">
+
+        <div class="formula-box">
+          <p class="formula-tag">Polar moment of inertia</p>
+          <p class="formula-eq">J = π/32 · (D⁴ − d⁴)</p>
+          <p class="formula-desc">
+            D = outer diameter (m), d = inner diameter (m).
+            Units: m⁴. Larger J means the shaft resists twist more.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <p class="formula-tag">Shear stress at radius r</p>
+          <p class="formula-eq">τ = T · r / J</p>
+          <p class="formula-desc">
+            Stress is zero inside the hollow core (r &lt; d/2).
+            Rises linearly through the wall to τ_max at the outer fibre.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <p class="formula-tag">Maximum shear stress</p>
+          <p class="formula-eq">τ_max = T · D / (2J)</p>
+          <p class="formula-desc">
+            Occurs at r = D/2 (outermost fibre).
+            This is the critical value checked against material yield.
+          </p>
+        </div>
+
+        <div class="formula-box">
+          <p class="formula-tag">Angle of twist</p>
+          <p class="formula-eq">φ = T · L / (G · J)</p>
+          <p class="formula-desc">
+            G·J = torsional rigidity. Higher G (stiffer material) or
+            larger J (bigger shaft) → smaller angle of twist.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── MATERIAL TABLE (full width) ─────────────────────────────── -->
+    <section class="card full-width" id="mat-table-card">
+      <h2 class="section-label">Material library — reference values</h2>
+      <div class="table-scroll">
+        <table class="mat-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Material</th>
+              <th>Symbol</th>
+              <th>G (GPa)</th>
+              <th>Typical application</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by script.js so it stays in sync with MATERIALS array -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main><!-- /container -->
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!--  FOOTER                                                            -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Torsional Shear Stress Analyser &nbsp;·&nbsp; Classical Torsion Theory &nbsp;·&nbsp; τ = Tr/J</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript — loaded last so DOM is ready -->
+  <script src="script.js"></script>
+
+</body>
+</html>
